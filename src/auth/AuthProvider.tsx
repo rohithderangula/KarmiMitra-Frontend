@@ -6,7 +6,7 @@ import {
   registerEmployer as apiRegisterEmployer,
   registerWorker as apiRegisterWorker,
 } from '../api/auth';
-import { ApiError } from '../api/client';
+import { ApiError, readCsrfCookie } from '../api/client';
 import type {
   AuthUser,
   EmployerRegistrationPayload,
@@ -49,6 +49,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refreshUser]);
 
   const login = useCallback(async (username: string, password: string): Promise<AuthUser> => {
+    if (typeof document !== 'undefined' && !readCsrfCookie(document.cookie)) {
+      await getCurrentUser().catch(() => undefined);
+    }
     const loginResult = await loginUser({ username, password });
     const me = await getCurrentUser();
     setUser(me ?? loginResult);
